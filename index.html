@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhyme Master Global</title>
+    
+    <!-- Tailwind CSS (Utility Framework) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+Arabic:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans+Hebrew:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="transition-all duration-300">
+
+    <!-- Navigation / Language Selector -->
+    <nav class="sticky top-0 z-50 glass-card border-b border-white/50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-feather-pointed text-2xl text-indigo-600"></i>
+                <h1 class="text-xl font-bold tracking-tight text-slate-800">Rhyme<span class="text-indigo-600">Master</span></h1>
+            </div>
+            
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <i class="fa-solid fa-earth-americas text-slate-400"></i>
+                <select id="languageSelector" class="w-full sm:w-64 bg-transparent text-sm font-medium text-slate-600 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500 cursor-pointer hover:bg-white transition-colors">
+                    <!-- Populated via JS -->
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-6">
+                <span id="heroTitleBefore">Find the perfect</span> 
+                <span class="gradient-text" id="heroTitleHighlight">rhyme</span>
+            </h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto mb-8" id="heroSubtitle">
+                Enter a word to discover rhymes sorted by syllable count.
+            </p>
+
+            <!-- Search Box -->
+            <form id="searchForm" class="max-w-xl mx-auto relative group">
+                <div class="search-input-wrapper flex items-center bg-white rounded-full p-2 border-2 border-slate-200 transition-all duration-300">
+                    <div class="pl-4 text-slate-400 search-icon">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        class="w-full bg-transparent px-4 py-3 text-lg outline-none text-slate-700 placeholder:text-slate-400"
+                        placeholder="Type a word..."
+                        autocomplete="off"
+                    >
+                    <button 
+                        type="submit" 
+                        id="searchBtn"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white p-3.5 rounded-full transition-colors duration-200 flex items-center justify-center min-w-[50px]"
+                    >
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+            <p class="mt-4 text-xs text-slate-400" id="apiDisclaimer">Note: Search results are in English.</p>
+        </div>
+
+        <!-- Error Message Container -->
+        <div id="errorContainer" class="hidden max-w-md mx-auto mb-8 p-4 bg-red-50 border border-red-200 rounded-xl text-red-600 text-center animate-bounce">
+            <i class="fa-solid fa-circle-exclamation mr-2"></i>
+            <span id="errorMessage">Error text here</span>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="space-y-8 hidden">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">
+                    <span id="resultsFor">Rhymes for</span> <span class="text-indigo-600">"<span id="searchedTerm">...</span>"</span>
+                </h2>
+                <span class="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                    <span id="totalCount">0</span> <span id="resultsText">results</span>
+                </span>
+            </div>
+            <div id="syllableGroups" class="space-y-6"></div>
+        </div>
+
+        <!-- Features Grid -->
+        <div id="featuresGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
+            <div class="glass-card p-6 rounded-2xl text-center hover:bg-white transition-colors">
+                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 mb-2" id="feature1Title">Instant Search</h3>
+                <p class="text-sm text-slate-500" id="feature1Desc">Lightning fast results powered by the Datamuse API.</p>
+            </div>
+            <div class="glass-card p-6 rounded-2xl text-center hover:bg-white transition-colors">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-layer-group text-xl"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 mb-2" id="feature2Title">Organized</h3>
+                <p class="text-sm text-slate-500" id="feature2Desc">Results grouped by syllable count.</p>
+            </div>
+            <div class="glass-card p-6 rounded-2xl text-center hover:bg-white transition-colors">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-earth-americas text-xl"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 mb-2" id="feature3Title">Global</h3>
+                <p class="text-sm text-slate-500" id="feature3Desc">Interface available in 30+ languages.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 text-slate-400 text-sm">
+        <p>&copy; 2024 RhymeMaster. <span id="footerText">All rights reserved.</span></p>
+    </footer>
+
+    <!-- ========================================= -->
+    <!--              JAVASCRIPT                   -->
+    <!-- ========================================= -->
+    <script>
+        // --- Massive Translation Dictionary (30 Languages) ---
+        const translations = {
+            en: { name: "English", tB: "Find the perfect", tH: "rhyme", sub: "Enter a word to discover rhymes sorted by syllable count.", ph: "Type a word...", rFor: "Rhymes for", res: "results", errEm: "Please enter a word!", errNo: "No rhymes found.", s1: "1 Syllable", s2: "2 Syllables", s3: "3 Syllables", s4: "4+ Syllables", f1t: "Instant Search", f2t: "Organized", f3t: "Global", foot: "All rights reserved.", note: "Note: Results in English.", f1d: "Lightning fast results.", f2d: "Grouped by syllable count.", f3d: "Interface in 30+ languages." },
+            
+            es: { name: "Español (Spanish)", tB: "Encuentra la perfecta", tH: "rima", sub: "Introduce una palabra para descubrir rimas ordenadas por sílabas.", ph: "Escribe una palabra...", rFor: "Rimas para", res: "resultados", errEm: "¡Escribe una palabra!", errNo: "Sin resultados.", s1: "1 Sílaba", s2: "2 Sílabas", s3: "3 Sílabas", s4: "4+ Sílabas", f1t: "Búsqueda Instantánea", f2t: "Organizado", f3t: "Global", foot: "Todos los derechos reservados.", note: "Nota: Resultados en inglés.", f1d: "Resultados rápidos.", f2d: "Agrupados por sílabas.", f3d: "Interfaz en 30+ idiomas." },
+            
+            fr: { name: "Français (French)", tB: "Trouvez la parfaite", tH: "rime", sub: "Entrez un mot pour découvrir des rimes triées par syllabes.", ph: "Tapez un mot...", rFor: "Rimes pour", res: "résultats", errEm: "Entrez un mot !", errNo: "Aucune rime trouvée.", s1: "1 Syllabe", s2: "2 Syllabes", s3: "3 Syllabes", s4: "4+ Syllabes", f1t: "Recherche Instantanée", f2t: "Organisé", f3t: "Mondial", foot: "Tous droits réservés.", note: "Note : Résultats en anglais.", f1d: "Résultats rapides.", f2d: "Groupé par syllabes.", f3d: "Interface en 30+ langues." },
+            
+            de: { name: "Deutsch (German)", tB: "Finde den perfekten", tH: "Reim", sub: "Wort eingeben und nach Silben sortierte Reime finden.", ph: "Wort eingeben...", rFor: "Reime für", res: "Ergebnisse", errEm: "Bitte Wort eingeben!", errNo: "Keine Reime gefunden.", s1: "1 Silbe", s2: "2 Silben", s3: "3 Silben", s4: "4+ Silben", f1t: "Sofortsuche", f2t: "Organisiert", f3t: "Global", foot: "Alle Rechte vorbehalten.", note: "Hinweis: Ergebnisse auf Englisch.", f1d: "Blitzschnelle Ergebnisse.", f2d: "Nach Silben gruppiert.", f3d: "In 30+ Sprachen." },
+            
+            it: { name: "Italiano (Italian)", tB: "Trova la perfetta", tH: "rima", sub: "Inserisci una parola per scoprire rime ordinate per sillabe.", ph: "Scrivi una parola...", rFor: "Rime per", res: "risultati", errEm: "Inserisci una parola!", errNo: "Nessuna rima.", s1: "1 Sillaba", s2: "2 Sillabe", s3: "3 Sillabe", s4: "4+ Sillabe", f1t: "Ricerca Istantanea", f2t: "Organizzato", f3t: "Globale", foot: "Tutti i diritti riservati.", note: "Nota: risultati in inglese.", f1d: "Risultati veloci.", f2d: "Raggruppati per sillabe.", f3d: "Oltre 30 lingue." },
+            
+            pt: { name: "Português (Portuguese)", tB: "Encontre a perfeita", tH: "rima", sub: "Digite uma palavra para descobrir rimas por sílabas.", ph: "Digite uma palavra...", rFor: "Rimas para", res: "resultados", errEm: "Digite uma palavra!", errNo: "Nenhuma rima.", s1: "1 Sílaba", s2: "2 Sílabas", s3: "3 Sílabas", s4: "4+ Sílabas", f1t: "Busca Instantânea", f2t: "Organizado", f3t: "Global", foot: "Todos os direitos reservados.", note: "Nota: Resultados em inglês.", f1d: "Resultados rápidos.", f2d: "Por contagem de sílabas.", f3d: "Mais de 30 idiomas." },
+            
+            zh: { name: "中文 (Chinese)", tB: "寻找完美的", tH: "押韵", sub: "输入单词查找按音节分类的押韵词。", ph: "输入单词...", rFor: "押韵词：", res: "个结果", errEm: "请输入单词！", errNo: "未找到。", s1: "1 个音节", s2: "2 个音节", s3: "3 个音节", s4: "4+ 个音节", f1t: "即时搜索", f2t: "井井有条", f3t: "全球化", foot: "保留所有权利。", note: "注意：结果为英文。", f1d: "快速结果。", f2d: "按音节分组。", f3d: "支持30多种语言。" },
+            
+            ja: { name: "日本語 (Japanese)", tB: "完璧な", tH: "韻", sub: "単語を入力して、音節数で分類された韻を見つけます。", ph: "単語を入力...", rFor: "の韻", res: "件の結果", errEm: "単語を入力してください！", errNo: "見つかりません。", s1: "1 音節", s2: "2 音節", s3: "3 音節", s4: "4+ 音節", f1t: "即時検索", f2t: "整理整頓", f3t: "グローバル", foot: "全著作権所有。", note: "注：結果は英語です。", f1d: "高速な結果。", f2d: "音節数でグループ化。", f3d: "30カ国語以上に対応。" },
+            
+            ko: { name: "한국어 (Korean)", tB: "완벽한", tH: "라임", sub: "단어를 입력하고 음절 수로 정렬된 라임을 찾으세요.", ph: "단어 입력...", rFor: "라임:", res: "개의 결과", errEm: "단어를 입력하세요!", errNo: "결과 없음.", s1: "1 음절", s2: "2 음절", s3: "3 음절", s4: "4+ 음절", f1t: "즉시 검색", f2t: "정리됨", f3t: "글로벌", foot: "모든 권리 보유.", note: "참고: 결과는 영어입니다.", f1d: "빠른 결과.", f2d: "음절별 그룹화.", f3d: "30개 이상의 언어." },
+            
+            ru: { name: "Русский (Russian)", tB: "Найди идеальную", tH: "рифму", sub: "Введите слово для поиска рифм по слогам.", ph: "Введите слово...", rFor: "Рифмы к", res: "рез.", errEm: "Введите слово!", errNo: "Нет рифм.", s1: "1 Слог", s2: "2 Слога", s3: "3 Слога", s4: "4+ Слога", f1t: "Мгновенно", f2t: "Структура", f3t: "Глобально", foot: "Все права защищены.", note: "Рез. на английском.", f1d: "Быстрый поиск.", f2d: "Группы по слогам.", f3d: "30+ языков." },
+            
+            ar: { name: "العربية (Arabic)", tB: "اعثر على", tH: "القافية", sub: "أدخل كلمة لاكتشاف القوافي مرتبة حسب المقاطع.", ph: "اكتب كلمة...", rFor: "قوافي لـ", res: "نتائج", errEm: "أدخل كلمة!", errNo: "لا توجد نتائج.", s1: "مقطع 1", s2: "مقطعان", s3: "3 مقاطع", s4: "4+ مقاطع", f1t: "بحث فوري", f2t: "منظم", f3t: "عالمي", foot: "جميع الحقوق محفوظة.", note: "النتائج بالإنجليزية.", f1d: "نتائج سريعة.", f2d: "حسب المقاطع.", f3d: "أكثر من 30 لغة." },
+            
+            hi: { name: "हिन्दी (Hindi)", tB: "सही", tH: "तुकबंदी", sub: "तुकबंदी खोजने के लिए एक शब्द दर्ज करें।", ph: "शब्द लिखें...", rFor: "तुकबंदी", res: "परिणाम", errEm: "शब्द दर्ज करें!", errNo: "कोई परिणाम नहीं।", s1: "1 शब्दांश", s2: "2 शब्दांश", s3: "3 शब्दांश", s4: "4+ शब्दांश", f1t: "त्वरित खोज", f2t: "व्यवस्थित", f3t: "वैश्विक", foot: "सर्वाधिकार सुरक्षित।", note: "परिणाम अंग्रेजी में।", f1d: "तेज़ परिणाम।", f2d: "शब्दांशों द्वारा।", f3d: "30+ भाषाएँ।" },
+
+            nl: { name: "Nederlands (Dutch)", tB: "Vind het perfecte", tH: "rijm", sub: "Voer een woord in om rijmpjes te ontdekken.", ph: "Typ een woord...", rFor: "Rijmpjes voor", res: "resultaten", errEm: "Voer een woord in!", errNo: "Geen rijmpjes.", s1: "1 Lettergreep", s2: "2 Lettergrepen", s3: "3 Lettergrepen", s4: "4+ Lettergrepen", f1t: "Direct zoeken", f2t: "Georganiseerd", f3t: "Wereldwijd", foot: "Alle rechten voorbehouden.", note: "Let op: Engels.", f1d: "Snelle resultaten.", f2d: "Per lettergreep.", f3d: "30+ talen." },
+
+            tr: { name: "Türkçe (Turkish)", tB: "Mükemmel", tH: "kafiyeyi bul", sub: "Hecelere göre sıralanmış kafiyeleri keşfetmek için kelime girin.", ph: "Kelime yazın...", rFor: "Kafiyeler:", res: "sonuç", errEm: "Bir kelime girin!", errNo: "Kafiye bulunamadı.", s1: "1 Hece", s2: "2 Hece", s3: "3 Hece", s4: "4+ Hece", f1t: "Anında Arama", f2t: "Düzenli", f3t: "Küresel", foot: "Tüm hakları saklıdır.", note: "Sonuçlar İngilizcedir.", f1d: "Hızlı sonuçlar.", f2d: "Hecelere göre.", f3d: "30+ dil." },
+
+            pl: { name: "Polski (Polish)", tB: "Znajdź idealny", tH: "rym", sub: "Wpisz słowo, aby odkryć rymy posortowane sylabami.", ph: "Wpisz słowo...", rFor: "Rymy do", res: "wyników", errEm: "Wpisz słowo!", errNo: "Brak rymów.", s1: "1 Sylaba", s2: "2 Sylaby", s3: "3 Sylaby", s4: "4+ Sylaby", f1t: "Szybkie szukanie", f2t: "Uporządkowane", f3t: "Globalne", foot: "Prawa zastrzeżone.", note: "Wyniki po angielsku.", f1d: "Błyskawiczne.", f2d: "Wg sylab.", f3d: "30+ języków." },
+
+            vi: { name: "Tiếng Việt (Vietnamese)", tB: "Tìm vần", tH: "hoàn hảo", sub: "Nhập một từ để khám phá các vần điệu.", ph: "Nhập từ...", rFor: "Vần cho", res: "kết quả", errEm: "Vui lòng nhập từ!", errNo: "Không tìm thấy.", s1: "1 Âm tiết", s2: "2 Âm tiết", s3: "3 Âm tiết", s4: "4+ Âm tiết", f1t: "Tìm kiếm ngay", f2t: "Có tổ chức", f3t: "Toàn cầu", foot: "Đã đăng ký bản quyền.", note: "Kết quả tiếng Anh.", f1d: "Kết quả nhanh.", f2d: "Theo âm tiết.", f3d: "Hơn 30 ngôn ngữ." },
+
+            th: { name: "ไทย (Thai)", tB: "ค้นหา", tH: "คำคล้องจอง", sub: "ใส่คำเพื่อค้นหาคำคล้องจองเรียงตามพยางค์", ph: "พิมพ์คำ...", rFor: "คำคล้องจองของ", res: "ผลลัพธ์", errEm: "กรุณาใส่คำ!", errNo: "ไม่พบข้อมูล", s1: "1 พยางค์", s2: "2 พยางค์", s3: "3 พยางค์", s4: "4+ พยางค์", f1t: "ค้นหาทันที", f2t: "เป็นระเบียบ", f3t: "ทั่วโลก", foot: "สงวนลิขสิทธิ์", note: "ผลลัพธ์เป็นภาษาอังกฤษ", f1d: "รวดเร็ว", f2d: "แยกตามพยางค์", f3d: "30+ ภาษา" },
+
+            sv: { name: "Svenska (Swedish)", tB: "Hitta det perfekta", tH: "rimmet", sub: "Ange ett ord för att upptäcka rim.", ph: "Skriv ett ord...", rFor: "Rim för", res: "resultat", errEm: "Ange ett ord!", errNo: "Inga rim hittades.", s1: "1 Stavelse", s2: "2 Stavelser", s3: "3 Stavelser", s4: "4+ Stavelser", f1t: "Direktsök", f2t: "Organiserat", f3t: "Globalt", foot: "Alla rättigheter förbehållna.", note: "Resultat på engelska.", f1d: "Snabba resultat.", f2d: "Per stavelse.", f3d: "30+ språk." },
+
+            id: { name: "Bahasa Indonesia", tB: "Temukan rima", tH: "sempurna", sub: "Masukkan kata untuk menemukan rima.", ph: "Ketik kata...", rFor: "Rima untuk", res: "hasil", errEm: "Masukkan kata!", errNo: "Tidak ada rima.", s1: "1 Suku Kata", s2: "2 Suku Kata", s3: "3 Suku Kata", s4: "4+ Suku Kata", f1t: "Pencarian Instan", f2t: "Terorganisir", f3t: "Global", foot: "Hak cipta dilindungi.", note: "Hasil dlm B.Inggris.", f1d: "Hasil cepat.", f2d: "Per suku kata.", f3d: "30+ bahasa." },
+
+            uk: { name: "Українська (Ukrainian)", tB: "Знайди ідеальну", tH: "риму", sub: "Введіть слово для пошуку рим.", ph: "Введіть слово...", rFor: "Рими до", res: "рез.", errEm: "Введіть слово!", errNo: "Не знайдено.", s1: "1 Склад", s2: "2 Склади", s3: "3 Склади", s4: "4+ Склади", f1t: "Миттєво", f2t: "Організовано", f3t: "Глобально", foot: "Всі права захищені.", note: "Рез. англійською.", f1d: "Швидкий пошук.", f2d: "По складах.", f3d: "30+ мов." },
+
+            el: { name: "Ελληνικά (Greek)", tB: "Βρείτε την τέλεια", tH: "ομοιοκαταληξία", sub: "Πληκτρολογήστε μια λέξη για να βρείτε ομοιοκαταληξίες.", ph: "Γράψτε λέξη...", rFor: "Ομοιοκαταληξίες για", res: "αποτελέσματα", errEm: "Γράψτε μια λέξη!", errNo: "Δεν βρέθηκαν.", s1: "1 Συλλαβή", s2: "2 Συλλαβές", s3: "3 Συλλαβές", s4: "4+ Συλλαβές", f1t: "Άμεση Αναζήτηση", f2t: "Οργανωμένα", f3t: "Παγκόσμιο", foot: "Με επιφύλαξη.", note: "Αποτελέσματα στα Αγγλικά.", f1d: "Γρήγορα αποτελέσματα.", f2d: "Ανά συλλαβή.", f3d: "30+ γλώσσες." },
+
+            cs: { name: "Čeština (Czech)", tB: "Najděte perfektní", tH: "rým", sub: "Zadejte slovo pro nalezení rýmů.", ph: "Zadejte slovo...", rFor: "Rýmy pro", res: "výsledků", errEm: "Zadejte slovo!", errNo: "Žádné rýmy.", s1: "1 Slabika", s2: "2 Slabiky", s3: "3 Slabiky", s4: "4+ Slabik", f1t: "Okamžité hledání", f2t: "Uspořádané", f3t: "Globální", foot: "Všechna práva.", note: "Výsledky v angličtině.", f1d: "Rychlé výsledky.", f2d: "Podle slabik.", f3d: "30+ jazyků." },
+
+            ro: { name: "Română (Romanian)", tB: "Găsește rima", tH: "perfectă", sub: "Introduceți un cuvânt pentru a descoperi rime.", ph: "Scrie un cuvânt...", rFor: "Rime pentru", res: "rezultate", errEm: "Scrie un cuvânt!", errNo: "Nicio rimă.", s1: "1 Silabă", s2: "2 Silabe", s3: "3 Silabe", s4: "4+ Silabe", f1t: "Căutare Instantă", f2t: "Organizat", f3t: "Global", foot: "Drepturi rezervate.", note: "Rezultate în engleză.", f1d: "Rapid.", f2d: "Pe silabe.", f3d: "30+ limbi." },
+
+            hu: { name: "Magyar (Hungarian)", tB: "Találd meg a", tH: "rímet", sub: "Írj be egy szót a rímek kereséséhez.", ph: "Írj be egy szót...", rFor: "Rímek erre:", res: "találat", errEm: "Írj be egy szót!", errNo: "Nincs találat.", s1: "1 Szótag", s2: "2 Szótag", s3: "3 Szótag", s4: "4+ Szótag", f1t: "Azonnali", f2t: "Rendszerezett", f3t: "Globális", foot: "Jogok fenntartva.", note: "Angol nyelvű találatok.", f1d: "Gyors.", f2d: "Szótag szerint.", f3d: "30+ nyelv." },
+
+            da: { name: "Dansk (Danish)", tB: "Find det perfekte", tH: "rim", sub: "Indtast et ord for at finde rim.", ph: "Skriv et ord...", rFor: "Rim til", res: "resultater", errEm: "Skriv et ord!", errNo: "Ingen rim.", s1: "1 Stavelse", s2: "2 Stavelser", s3: "3 Stavelser", s4: "4+ Stavelser", f1t: "Øjeblikkelig", f2t: "Organiseret", f3t: "Global", foot: "Alle rettigheder.", note: "Resultater på engelsk.", f1d: "Hurtigt.", f2d: "Pr. stavelse.", f3d: "30+ sprog." },
+
+            fi: { name: "Suomi (Finnish)", tB: "Löydä täydellinen", tH: "riimi", sub: "Kirjoita sana löytääksesi riimejä.", ph: "Kirjoita sana...", rFor: "Riimit sanalle", res: "tulosta", errEm: "Kirjoita sana!", errNo: "Ei riimejä.", s1: "1 Tavua", s2: "2 Tavua", s3: "3 Tavua", s4: "4+ Tavua", f1t: "Pikahaku", f2t: "Järjestetty", f3t: "Globaali", foot: "Oikeudet pidätetään.", note: "Tulokset englanniksi.", f1d: "Nopea.", f2d: "Tavuittain.", f3d: "30+ kieltä." },
+
+            no: { name: "Norsk (Norwegian)", tB: "Finn det perfekte", tH: "rimet", sub: "Skriv inn et ord for å finne rim.", ph: "Skriv et ord...", rFor: "Rim for", res: "resultater", errEm: "Skriv et ord!", errNo: "Ingen rim.", s1: "1 Stavelse", s2: "2 Stavelser", s3: "3 Stavelser", s4: "4+ Stavelser", f1t: "Umiddelbart", f2t: "Organisert", f3t: "Globalt", foot: "Rettigheter forbeholdt.", note: "Resultater på engelsk.", f1d: "Raskt.", f2d: "Per stavelse.", f3d: "30+ språk." },
+
+            he: { name: "עברית (Hebrew)", tB: "מצא את החרוז", tH: "המושלם", sub: "הכנס מילה כדי לגלות חרוזים.", ph: "הקלד מילה...", rFor: "חרוזים ל", res: "תוצאות", errEm: "אנא הכנס מילה!", errNo: "לא נמצאו חרוזים.", s1: "הברה 1", s2: "2 הברות", s3: "3 הברות", s4: "4+ הברות", f1t: "חיפוש מיידי", f2t: "מאורגן", f3t: "גלובלי", foot: "כל הזכויות שמורות.", note: "התוצאות באנגלית.", f1d: "תוצאות מהירות.", f2d: "לפי הברות.", f3d: "30+ שפות." },
+
+            bn: { name: "বাংলা (Bengali)", tB: "নিখুঁত", tH: "ছড়া খুঁজুন", sub: "শব্দাংশ দ্বারা সাজানো ছড়া খুঁজতে একটি শব্দ লিখুন।", ph: "শব্দ লিখুন...", rFor: "এর জন্য ছড়া", res: "ফলাফল", errEm: "একটি শব্দ লিখুন!", errNo: "কোন ছড়া পাওয়া যায়নি।", s1: "১টি শব্দাংশ", s2: "২টি শব্দাংশ", s3: "৩টি শব্দাংশ", s4: "৪+ শব্দাংশ", f1t: "তাত্ক্ষণিক অনুসন্ধান", f2t: "সংগঠিত", f3t: "গ্লোবাল", foot: "সর্বস্বত্ব সংরক্ষিত।", note: "ফলাফল ইংরেজিতে।", f1d: "দ্রুত ফলাফল।", f2d: "শব্দাংশ দ্বারা।", f3d: "৩০+ ভাষা।" },
+
+            ms: { name: "Bahasa Melayu", tB: "Cari rima", tH: "sempurna", sub: "Masukkan perkataan untuk mencari rima.", ph: "Taip perkataan...", rFor: "Rima untuk", res: "keputusan", errEm: "Masukkan perkataan!", errNo: "Tiada rima.", s1: "1 Suku Kata", s2: "2 Suku Kata", s3: "3 Suku Kata", s4: "4+ Suku Kata", f1t: "Carian Segera", f2t: "Teratur", f3t: "Global", foot: "Hak cipta terpelihara.", note: "Keputusan dalam B.Inggeris.", f1d: "Pantas.", f2d: "Ikut suku kata.", f3d: "30+ bahasa." },
+
+            tl: { name: "Tagalog", tB: "Hanapin ang", tH: "tugma", sub: "Maglagay ng salita upang makahanap ng mga tugma.", ph: "Mag-type ng salita...", rFor: "Tugma para sa", res: "resulta", errEm: "Maglagay ng salita!", errNo: "Walang nahanap.", s1: "1 Pantig", s2: "2 Pantig", s3: "3 Pantig", s4: "4+ Pantig", f1t: "Mabilis na Paghahanap", f2t: "Organisado", f3t: "Pandaigdigan", foot: "Karapatan ay nakalaan.", note: "Ang resulta ay Ingles.", f1d: "Mabilis.", f2d: "Kada pantig.", f3d: "30+ wika." },
+            
+            fa: { name: "فارسی (Persian)", tB: "پیدا کردن", tH: "قافیه کامل", sub: "یک کلمه وارد کنید تا قافیه‌ها را بر اساس هجا ببینید.", ph: "کلمه را تایپ کنید...", rFor: "قافیه برای", res: "نتیجه", errEm: "لطفا کلمه وارد کنید!", errNo: "قافیه‌ای یافت نشد.", s1: "1 هجا", s2: "2 هجا", s3: "3 هجا", s4: "4+ هجا", f1t: "جستجوی فوری", f2t: "سازمان‌یافته", f3t: "جهانی", foot: "تمامی حقوق محفوظ است.", note: "نتایج به انگلیسی است.", f1d: "نتایج سریع.", f2d: "بر اساس هجا.", f3d: "بیش از 30 زبان." }
+        };
+
+        // --- DOM Elements ---
+        const languageSelector = document.getElementById('languageSelector');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const syllableGroups = document.getElementById('syllableGroups');
+        const errorContainer = document.getElementById('errorContainer');
+        const errorMessage = document.getElementById('errorMessage');
+        const featuresGrid = document.getElementById('featuresGrid');
+
+        // Current Language State (Default English)
+        let currentLang = 'en';
+
+        // --- Initialization ---
+        function init() {
+            // Populate Dropdown
+            Object.keys(translations).forEach(langCode => {
+                const option = document.createElement('option');
+                option.value = langCode;
+                option.textContent = translations[langCode].name;
+                languageSelector.appendChild(option);
+            });
+
+            // Set initial language
+            updateLanguage();
+        }
+
+        // --- Event Listeners ---
+        
+        // 1. Language Change
+        languageSelector.addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            updateLanguage();
+            
+            // RTL support (Arabic, Hebrew, Persian)
+            const rtlLangs = ['ar', 'he', 'fa'];
+            if (rtlLangs.includes(currentLang)) {
+                document.body.dir = 'rtl';
+                document.body.classList.add('rtl');
+                document.body.setAttribute('lang', currentLang);
+            } else {
+                document.body.dir = 'ltr';
+                document.body.classList.remove('rtl');
+                document.body.setAttribute('lang', currentLang);
+            }
+        });
+
+        // 2. Search Submit
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const word = searchInput.value.trim();
+            
+            if (!word) {
+                showError(translations[currentLang].errEm);
+                return;
+            }
+
+            await fetchRhymes(word);
+        });
+
+        // --- Core Functions ---
+
+        function updateLanguage() {
+            const t = translations[currentLang];
+            
+            // Safe Text Updates (helper function)
+            const setTxt = (id, txt) => { 
+                const el = document.getElementById(id); 
+                if(el) el.textContent = txt; 
+            };
+
+            setTxt('heroTitleBefore', t.tB);
+            setTxt('heroTitleHighlight', t.tH);
+            setTxt('heroSubtitle', t.sub);
+            document.getElementById('searchInput').placeholder = t.ph;
+            setTxt('resultsFor', t.rFor);
+            setTxt('resultsText', t.res);
+            setTxt('apiDisclaimer', t.note);
+            
+            // Features
+            setTxt('feature1Title', t.f1t);
+            setTxt('feature1Desc', t.f1d);
+            setTxt('feature2Title', t.f2t);
+            setTxt('feature2Desc', t.f2d);
+            setTxt('feature3Title', t.f3t);
+            setTxt('feature3Desc', t.f3d);
+            
+            // Footer
+            setTxt('footerText', t.foot);
+
+            // Re-render results header labels if they exist
+            if (!resultsContainer.classList.contains('hidden')) {
+                const headers = document.querySelectorAll('.syllable-label');
+                headers.forEach(header => {
+                    const syl = header.dataset.syllable;
+                    if(syl === '1') header.textContent = t.s1;
+                    if(syl === '2') header.textContent = t.s2;
+                    if(syl === '3') header.textContent = t.s3;
+                    if(syl === '4') header.textContent = t.s4;
+                });
+            }
+        }
+
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorContainer.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            featuresGrid.classList.remove('hidden');
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                searchBtn.innerHTML = '<div class="spinner"></div>';
+                searchBtn.disabled = true;
+            } else {
+                searchBtn.innerHTML = '<i class="fa-solid fa-arrow-right"></i>';
+                searchBtn.disabled = false;
+            }
+        }
+
+        async function fetchRhymes(word) {
+            setLoading(true);
+            errorContainer.classList.add('hidden');
+            featuresGrid.classList.add('hidden');
+            
+            try {
+                const response = await fetch(`https://api.datamuse.com/words?rel_rhy=${encodeURIComponent(word)}`);
+                if (!response.ok) throw new Error('Network error');
+                
+                let data = await response.json();
+                
+                if (data.length === 0) {
+                    showError(translations[currentLang].errNo);
+                } else {
+                    data.sort((a, b) => b.score - a.score);
+                    renderResults(word, data);
+                }
+
+            } catch (err) {
+                console.error(err);
+                showError("Network Error / API Offline");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function renderResults(searchedWord, data) {
+            resultsContainer.classList.remove('hidden');
+            document.getElementById('searchedTerm').textContent = searchedWord;
+            document.getElementById('totalCount').textContent = data.length;
+
+            const categories = { 1: [], 2: [], 3: [], 4: [] };
+            
+            data.forEach(item => {
+                if (item.numSyllables === 1) categories[1].push(item);
+                else if (item.numSyllables === 2) categories[2].push(item);
+                else if (item.numSyllables === 3) categories[3].push(item);
+                else categories[4].push(item);
+            });
+
+            syllableGroups.innerHTML = '';
+            const t = translations[currentLang];
+            const mapping = [
+                { key: 1, label: t.s1 },
+                { key: 2, label: t.s2 },
+                { key: 3, label: t.s3 },
+                { key: 4, label: t.s4 }
+            ];
+
+            mapping.forEach(group => {
+                const words = categories[group.key];
+                if (words.length > 0) {
+                    const section = document.createElement('div');
+                    section.className = 'syllable-section bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden';
+                    
+                    let headerColor = 'bg-slate-50 text-slate-700';
+                    if (group.key === 1) headerColor = 'bg-blue-50 text-blue-700 border-b border-blue-100';
+                    if (group.key === 2) headerColor = 'bg-purple-50 text-purple-700 border-b border-purple-100';
+                    if (group.key === 3) headerColor = 'bg-emerald-50 text-emerald-700 border-b border-emerald-100';
+                    if (group.key === 4) headerColor = 'bg-orange-50 text-orange-700 border-b border-orange-100';
+
+                    section.innerHTML = `
+                        <div class="px-6 py-3 font-bold text-sm uppercase tracking-wider flex justify-between items-center ${headerColor}">
+                            <span class="syllable-label" data-syllable="${group.key}">${group.label}</span>
+                            <span class="bg-white/80 px-2 py-0.5 rounded-full text-xs shadow-sm">${words.length}</span>
+                        </div>
+                        <div class="p-6 flex flex-wrap gap-2">
+                            ${words.map(w => `
+                                <button class="word-chip group relative px-3 py-1.5 bg-slate-50 text-slate-700 rounded-lg border border-slate-200 text-base cursor-pointer hover:border-indigo-300" onclick="handleWordClick('${w.word}')">
+                                    ${w.word}
+                                    <span class="copy-tooltip">
+                                        <i class="fa-solid fa-copy mr-1"></i> Copy
+                                    </span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                    syllableGroups.appendChild(section);
+                }
+            });
+        }
+
+        window.handleWordClick = (text) => {
+            navigator.clipboard.writeText(text);
+        };
+
+        // Run
+        init();
+
+    </script>
+</body>
+</html>
